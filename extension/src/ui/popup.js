@@ -30,9 +30,16 @@
     window.close();
   });
 
-  // Open dashboard
-  btnDashboard.addEventListener('click', () => {
-    chrome.tabs.create({ url: 'http://localhost:3000/dashboard' });
+  // Open side panel (dashboard button also opens side panel)
+  btnDashboard.addEventListener('click', async () => {
+    try {
+      const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+      if (tab) {
+        await chrome.sidePanel.open({ windowId: tab.windowId });
+      }
+    } catch (err) {
+      console.error('Could not open side panel:', err);
+    }
     window.close();
   });
 })();
