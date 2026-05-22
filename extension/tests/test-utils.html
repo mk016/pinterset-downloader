@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pinterest Bulk Saver — Unit Tests</title>
+  <style>
+    body { font-family: monospace; background: #1a1a2e; color: #e0e0e0; padding: 20px; }
+    h1 { color: #E60023; margin-bottom: 20px; }
+    .suite { margin-bottom: 24px; border: 1px solid #333; border-radius: 8px; padding: 16px; }
+    .suite-name { font-size: 16px; font-weight: bold; margin-bottom: 12px; color: #aaa; }
+    .test { padding: 6px 12px; margin: 4px 0; border-radius: 4px; }
+    .pass { background: rgba(34, 197, 94, 0.1); color: #22c55e; }
+    .fail { background: rgba(239, 68, 68, 0.1); color: #ef4444; }
+    .summary { margin-top: 20px; padding: 16px; border-radius: 8px; font-size: 18px; font-weight: bold; }
+    .summary-pass { background: rgba(34, 197, 94, 0.15); color: #22c55e; border: 1px solid rgba(34, 197, 94, 0.3); }
+    .summary-fail { background: rgba(239, 68, 68, 0.15); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.3); }
+  </style>
+</head>
+<body>
+  <h1>🧪 Pinterest Bulk Saver — Unit Tests</h1>
+  <div id="results"></div>
+  <div id="summary"></div>
+
+  <!-- Load modules under test -->
+  <script src="../src/core/logger.js"></script>
+  <script src="../src/core/filename.js"></script>
+  <script src="../src/core/extractor.js"></script>
+
+  <script>
+    const Filename = globalThis.PBSFilename;
+    const Extractor = globalThis.PBSExtractor;
+
+    let passed = 0, failed = 0;
+    const results = document.getElementById('results');
+
+    function suite(name) {
+      const div = document.createElement('div');
+      div.className = 'suite';
+      div.innerHTML = `<div class="suite-name">📦 ${name}</div>`;
+      results.appendChild(div);
+      return div;
+    }
+
+    function test(suiteEl, name, fn) {
+      const div = document.createElement('div');
+      try {
+        fn();
+        div.className = 'test pass';
+        div.textContent = `✓ ${name}`;
+        passed++;
+      } catch (e) {
+        div.className = 'test fail';
+        div.textContent = `✗ ${name} — ${e.message}`;
+        failed++;
+      }
+      suiteEl.appendChild(div);
+    }
+
+    function assert(condition, message) {
+      if (!condition) throw new Error(message || 'Assertion failed');
+    }
+
+    function assertEqual(actual, expected, label = '') {
+      if (actual !== expected) {
+        throw new Error(`${label}: expected "${expected}", got "${actual}"`);
+      }
+    }
+
+    // ─── Filename Tests ───
+    const fnSuite = suite('FilenameUtil');
+
+    test(fnSuite, 'sanitize removes invalid characters', () => {
+      assertEqual(Filename.sanitize('hello/world:test'), 'hello_world_test');
+    });
+
+    test(fnSuite, 'sanitize handles empty string', () => {
+      assertEqual(Filename.sanitize(''), 'untitled');
+    });
+
+    test(fnSuite, 'sanitize handles null', () => {
+      assertEqual(Filename.sanitize(null), 'untitled');
+    });
+
+    test(fnSuite, 'sanitize collapses whitespace', () => {
+      assertEqual(Filename.sanitize('hello   world'), 'hello_world');
+    });
+
+    test(fnSuite, 'sanitize removes leading dots', () => {
+      assertEqual(Filename.sanitize('...hidden'), 'hidden');
+    });
+
+    test(fnSuite, 'getExtensionFromUrl extracts jpg', () => {
+      assertEqual(Filename.getExtensionFromUrl('https://i.pinimg.com/originals/ab/cd/ef.jpg'), 'jpg');
+    });
+
+    test(fnSuite, 'getExtensionFromUrl extracts png', () => {
+      assertEqual(Filename.getExtensionFromUrl('https://example.com/image.png?w=100'), 'png');
+    });
+
+    test(fnSuite, 'getExtensionFromUrl defaults to jpg for unknown', () => {
+      assertEqual(Filename.getExtensionFromUrl('https://example.com/noext'), 'jpg');
+    });
+
+    test(fnSuite, 'getExtensionFromUrl handles mp4', () => {
+      assertEqual(Filename.getExtensionFromUrl('https://v.pinimg.com/videos/test.mp4'), 'mp4');
+    });
+
+    test(fnSuite, 'generate produces correct filename', () => {
+      const pin = { pinId: '12345', title: 'Test Pin', downloadUrl: 'https://i.pinimg.com/originals/test.jpg' };
+      const result = Filename.generate(pin, 1);
+      assert(result.includes('12345'), 'Should contain pinId');
+      assert(result.endsWith('.jpg'), 'Should end with .jpg');
+    });
+
+    test(fnSuite, 'generate with custom pattern', () => {
+      const pin = { pinId: '99999', title: 'Hello World', downloadUrl: 'https://i.pinimg.com/originals/test.png' };
+      const result = Filename.generate(pin, 5, '{title}_{pinId}');
+      assert(result.includes('Hello_World'), 'Should contain sanitized title');
+      assert(result.includes('99999'), 'Should contain pinId');
+    });
+
+    test(fnSuite, 'buildPath joins folder and filename', () => {
+      const result = Filename.buildPath('My Folder', 'test.jpg');
+      assertEqual(result, 'My_Folder/test.jpg');
+    });
+
+    // ─── Extractor Tests ───
+    const exSuite = suite('Extractor');
+
+    test(exSuite, 'parseSrcset parses valid srcset', () => {
+      const result = Extractor.parseSrcset('img1.jpg 200w, img2.jpg 400w, img3.jpg 800w');
+      assertEqual(result.length, 3);
+      assertEqual(result[0].width, 800, 'First should be widest');
+      assertEqual(result[0].url, 'img3.jpg');
+    });
+
+    test(exSuite, 'parseSrcset handles empty string', () => {
+      const result = Extractor.parseSrcset('');
+      assertEqual(result.length, 0);
+    });
+
+    test(exSuite, 'parseSrcset handles null', () => {
+      const result = Extractor.parseSrcset(null);
+      assertEqual(result.length, 0);
+    });
+
+    test(exSuite, 'upgradeToOriginal replaces size segment', () => {
+      const url = 'https://i.pinimg.com/236x/ab/cd/ef.jpg';
+      const result = Extractor.upgradeToOriginal(url);
+      assertEqual(result, 'https://i.pinimg.com/originals/ab/cd/ef.jpg');
+    });
+
+    test(exSuite, 'upgradeToOriginal handles originals (no-op)', () => {
+      const url = 'https://i.pinimg.com/originals/ab/cd/ef.jpg';
+      const result = Extractor.upgradeToOriginal(url);
+      assertEqual(result, url);
+    });
+
+    test(exSuite, 'upgradeToOriginal handles non-pinimg URL', () => {
+      const url = 'https://example.com/image.jpg';
+      const result = Extractor.upgradeToOriginal(url);
+      assertEqual(result, url, 'Non-pinimg URLs should not be modified');
+    });
+
+    test(exSuite, 'extractPinId extracts from valid URL', () => {
+      assertEqual(Extractor.extractPinId('https://www.pinterest.com/pin/123456789/'), '123456789');
+    });
+
+    test(exSuite, 'extractPinId handles URL with trailing content', () => {
+      assertEqual(Extractor.extractPinId('https://www.pinterest.com/pin/99999/?q=test'), '99999');
+    });
+
+    test(exSuite, 'extractPinId returns null for invalid URL', () => {
+      assertEqual(Extractor.extractPinId('https://www.pinterest.com/board/test/'), null);
+    });
+
+    test(exSuite, 'extractPinId handles null', () => {
+      assertEqual(Extractor.extractPinId(null), null);
+    });
+
+    test(exSuite, 'detectQuality identifies original', () => {
+      assertEqual(Extractor.detectQuality('https://i.pinimg.com/originals/ab/cd/ef.jpg'), 'original');
+    });
+
+    test(exSuite, 'detectQuality identifies high (736x)', () => {
+      assertEqual(Extractor.detectQuality('https://i.pinimg.com/736x/ab/cd/ef.jpg'), 'high');
+    });
+
+    test(exSuite, 'detectQuality identifies medium (474x)', () => {
+      assertEqual(Extractor.detectQuality('https://i.pinimg.com/474x/ab/cd/ef.jpg'), 'medium');
+    });
+
+    test(exSuite, 'detectQuality identifies thumbnail (236x)', () => {
+      assertEqual(Extractor.detectQuality('https://i.pinimg.com/236x/ab/cd/ef.jpg'), 'thumbnail');
+    });
+
+    test(exSuite, 'detectQuality handles non-pinimg URL', () => {
+      assertEqual(Extractor.detectQuality('https://example.com/image.jpg'), 'unknown');
+    });
+
+    // ─── Summary ───
+    const summaryDiv = document.getElementById('summary');
+    const total = passed + failed;
+    summaryDiv.className = `summary ${failed === 0 ? 'summary-pass' : 'summary-fail'}`;
+    summaryDiv.textContent = `${failed === 0 ? '✅' : '❌'} ${passed}/${total} tests passed`;
+  </script>
+</body>
+</html>

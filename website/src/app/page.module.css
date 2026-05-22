@@ -1,0 +1,470 @@
+/* Landing Page Styles — Pinterest DESIGN.md */
+
+/* ─── Hero ─── */
+.hero {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 80px 24px 64px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 64px;
+  align-items: center;
+}
+
+.heroContent {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.heroBadge {
+  display: inline-flex;
+  align-self: flex-start;
+  padding: 6px 16px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--pin-red);
+  background: #fde8ec;
+  border-radius: var(--r-full);
+  letter-spacing: 0.3px;
+}
+
+.heroTitle {
+  font-size: 56px;
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -1.5px;
+  color: var(--pin-ink);
+}
+
+.heroAccent {
+  color: var(--pin-red);
+}
+
+.heroDesc {
+  font-size: 18px;
+  line-height: 1.5;
+  color: var(--pin-mute);
+  max-width: 480px;
+}
+
+.heroCtas {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.heroBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 28px;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--pin-on-primary);
+  background: var(--pin-red);
+  border-radius: var(--r-full);
+  transition: background 0.15s;
+}
+
+.heroBtn:hover {
+  background: var(--pin-red-pressed);
+}
+
+.heroBtn2 {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 28px;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--pin-ink);
+  background: var(--pin-secondary-bg);
+  border-radius: var(--r-full);
+  transition: background 0.15s;
+}
+
+.heroBtn2:hover {
+  background: var(--pin-secondary-pressed);
+}
+
+.heroNote {
+  font-size: 13px;
+  color: var(--pin-ash);
+}
+
+/* Hero Visual — Mockup Pin Grid */
+.heroVisual {
+  display: flex;
+  justify-content: center;
+}
+
+.mockupGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  width: 100%;
+  max-width: 400px;
+}
+
+.mockupPin {
+  position: relative;
+  background: var(--pin-surface-card);
+  border-radius: var(--r-md);
+  overflow: hidden;
+  animation: pinFadeIn 0.5s ease forwards;
+  opacity: 0;
+  background-image:
+    linear-gradient(135deg, var(--pin-surface-card) 0%, var(--pin-secondary-bg) 100%);
+}
+
+.mockupCheckbox {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  width: 24px;
+  height: 24px;
+  background: var(--pin-red);
+  border-radius: var(--r-full);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mockupCheckbox svg {
+  width: 12px;
+  height: 12px;
+  color: #fff;
+}
+
+.mockupBadge {
+  position: absolute;
+  bottom: 6px;
+  right: 6px;
+  padding: 2px 8px;
+  font-size: 10px;
+  font-weight: 700;
+  background: var(--pin-canvas);
+  color: var(--pin-ink);
+  border-radius: var(--r-full);
+}
+
+@keyframes pinFadeIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ─── Section Common ─── */
+.sectionContainer {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.sectionHeader {
+  text-align: center;
+  margin-bottom: 48px;
+}
+
+.sectionTitle {
+  font-size: 36px;
+  font-weight: 800;
+  color: var(--pin-ink);
+  letter-spacing: -1px;
+  margin-bottom: 12px;
+}
+
+.sectionDesc {
+  font-size: 18px;
+  color: var(--pin-mute);
+  max-width: 500px;
+  margin: 0 auto;
+}
+
+/* ─── Features ─── */
+.features {
+  padding: 80px 0;
+  background: var(--pin-surface-soft);
+}
+
+.featureGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+.featureCard {
+  background: var(--pin-canvas);
+  border-radius: var(--r-md);
+  padding: 28px;
+  transition: transform 0.2s;
+}
+
+.featureCard:hover {
+  transform: translateY(-4px);
+}
+
+.featureIcon {
+  font-size: 28px;
+  margin-bottom: 14px;
+}
+
+.featureTitle {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--pin-ink);
+  margin-bottom: 8px;
+  letter-spacing: -0.3px;
+}
+
+.featureDesc {
+  font-size: 14px;
+  color: var(--pin-mute);
+  line-height: 1.5;
+}
+
+/* ─── How It Works ─── */
+.howItWorks {
+  padding: 80px 0;
+}
+
+.stepsGrid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 24px;
+}
+
+.stepCard {
+  background: var(--pin-surface-card);
+  border-radius: var(--r-md);
+  padding: 28px;
+  text-align: center;
+}
+
+.stepNum {
+  font-size: 36px;
+  font-weight: 800;
+  color: var(--pin-red);
+  margin-bottom: 12px;
+  letter-spacing: -1px;
+}
+
+.stepTitle {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--pin-ink);
+  margin-bottom: 8px;
+}
+
+.stepDesc {
+  font-size: 14px;
+  color: var(--pin-mute);
+  line-height: 1.5;
+}
+
+/* ─── Install CTA ─── */
+.installCta {
+  padding: 80px 0;
+  background: var(--pin-surface-soft);
+}
+
+.ctaCard {
+  background: var(--pin-canvas);
+  border-radius: var(--r-lg);
+  padding: 64px;
+  text-align: center;
+}
+
+.ctaTitle {
+  font-size: 36px;
+  font-weight: 800;
+  color: var(--pin-ink);
+  letter-spacing: -1px;
+  margin-bottom: 12px;
+}
+
+.ctaDesc {
+  font-size: 18px;
+  color: var(--pin-mute);
+  margin-bottom: 40px;
+  max-width: 500px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.ctaSteps {
+  display: flex;
+  justify-content: center;
+  gap: 32px;
+  margin-bottom: 40px;
+  flex-wrap: wrap;
+}
+
+.ctaStep {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  text-align: left;
+  max-width: 220px;
+}
+
+.ctaStep strong {
+  font-size: 14px;
+  color: var(--pin-ink);
+  display: block;
+  margin-bottom: 4px;
+}
+
+.ctaStep p {
+  font-size: 13px;
+  color: var(--pin-mute);
+}
+
+.ctaStep code {
+  background: var(--pin-surface-card);
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 12px;
+}
+
+.ctaStepNum {
+  width: 32px;
+  height: 32px;
+  background: var(--pin-red);
+  color: #fff;
+  border-radius: var(--r-full);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.ctaBigBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 36px;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--pin-on-primary);
+  background: var(--pin-red);
+  border-radius: var(--r-full);
+  transition: background 0.15s;
+}
+
+.ctaBigBtn:hover {
+  background: var(--pin-red-pressed);
+}
+
+/* ─── Privacy ─── */
+.privacy {
+  padding: 64px 0;
+}
+
+.privacyGrid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 24px;
+}
+
+.privacyItem {
+  text-align: center;
+  padding: 24px;
+}
+
+.privacyIcon {
+  font-size: 32px;
+  margin-bottom: 12px;
+}
+
+.privacyItem h4 {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--pin-ink);
+  margin-bottom: 8px;
+}
+
+.privacyItem p {
+  font-size: 14px;
+  color: var(--pin-mute);
+  line-height: 1.5;
+}
+
+/* ─── Responsive ─── */
+@media (max-width: 1024px) {
+  .hero {
+    grid-template-columns: 1fr;
+    text-align: center;
+    padding: 48px 24px;
+    gap: 40px;
+  }
+
+  .heroContent {
+    align-items: center;
+  }
+
+  .heroBadge {
+    align-self: center;
+  }
+
+  .heroTitle {
+    font-size: 44px;
+  }
+
+  .heroDesc {
+    max-width: 100%;
+  }
+
+  .featureGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .stepsGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .privacyGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .heroTitle {
+    font-size: 32px;
+  }
+
+  .sectionTitle {
+    font-size: 28px;
+  }
+
+  .featureGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .stepsGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .ctaCard {
+    padding: 32px 20px;
+  }
+
+  .ctaSteps {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .ctaStep {
+    max-width: 100%;
+  }
+
+  .privacyGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .mockupGrid {
+    max-width: 280px;
+  }
+}

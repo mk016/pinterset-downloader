@@ -1,0 +1,83 @@
+/* Pinterest Bulk Saver — Global Styles */
+/* Based on Pinterest DESIGN.md — warm cream, Inter font, Pinterest Red CTA */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+:root {
+  /* Brand */
+  --pin-red: #e60023;
+  --pin-red-pressed: #cc001f;
+  --pin-on-primary: #ffffff;
+
+  /* Text */
+  --pin-ink: #000000;
+  --pin-ink-soft: #211922;
+  --pin-body: #33332e;
+  --pin-charcoal: #262622;
+  --pin-mute: #62625b;
+  --pin-ash: #91918c;
+  --pin-stone: #c8c8c1;
+
+  /* Surface */
+  --pin-canvas: #ffffff;
+  --pin-surface-soft: #fbfbf9;
+  --pin-surface-card: #f6f6f3;
+  --pin-secondary-bg: #e5e5e0;
+  --pin-secondary-pressed: #c8c8c1;
+  --pin-surface-dark: #262622;
+
+  /* Borders */
+  --pin-hairline: #dadad3;
+  --pin-hairline-soft: #e5e5e0;
+
+  /* Semantic */
+  --pin-success: #103c25;
+  --pin-success-pale: #c7f0da;
+  --pin-error: #9e0a0a;
+  --pin-error-deep: #cc001f;
+  --pin-focus: #435ee5;
+
+  /* Radius */
+  --r-sm: 8px;
+  --r-md: 16px;
+  --r-lg: 32px;
+  --r-full: 9999px;
+
+  /* Font */
+  --font: 'Inter', -apple-system, system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font);
+  background: var(--pin-canvas);
+  color: var(--pin-body);
+  font-size: 16px;
+  line-height: 1.4;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--pin-hairline); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: var(--pin-stone); }

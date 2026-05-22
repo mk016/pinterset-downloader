@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pinterest Bulk Saver</title>
+  <link rel="stylesheet" href="../styles/common.css">
+  <link rel="stylesheet" href="../styles/sidepanel.css">
+</head>
+<body>
+  <div class="panel">
+    <!-- Header -->
+    <header class="header">
+      <div class="header-logo">
+        <div class="header-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+        </div>
+        <span class="header-title">Pinterest Bulk Saver</span>
+      </div>
+      <button class="btn btn-icon" id="btnDashboard" title="Open Dashboard">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/></svg>
+      </button>
+    </header>
+
+    <!-- Warning banner -->
+    <div class="warning-banner hidden" id="warningBanner">
+      ⚠️ Open Pinterest to start selecting pins
+    </div>
+
+    <main class="content">
+      <!-- Selection Controls -->
+      <section class="section" id="sectionSelection">
+        <div class="section-title">Selection</div>
+        <div class="selection-controls">
+          <button class="btn btn-primary btn-full" id="btnToggleSelection">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M9 21H3v-6"/><path d="M21 3l-7 7"/><path d="M3 21l7-7"/></svg>
+            Start Selection
+          </button>
+          <div class="btn-row">
+            <button class="btn btn-secondary btn-sm" id="btnSelectAll">Select Visible</button>
+            <button class="btn btn-secondary btn-sm" id="btnClearSelection">Clear All</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Selected Count -->
+      <section class="section" id="sectionCount">
+        <div class="count-display">
+          <span class="count-number" id="selectedCount">0</span>
+          <span class="count-label">pins selected</span>
+        </div>
+      </section>
+
+      <!-- Thumbnails -->
+      <section class="section hidden" id="sectionThumbnails">
+        <div class="section-title">Selected Items</div>
+        <div class="thumb-grid" id="thumbGrid"></div>
+      </section>
+
+      <!-- Download Settings -->
+      <section class="section" id="sectionDownloadSettings">
+        <div class="section-title">Download Settings</div>
+        <div class="dl-settings">
+          <div>
+            <label class="label" for="inputFolder">Save Folder</label>
+            <input type="text" class="input" id="inputFolder" placeholder="Pinterest Downloads" value="Pinterest Downloads" style="height:40px;font-size:14px;">
+          </div>
+          <div class="setting-row">
+            <label for="inputConcurrency">Parallel</label>
+            <input type="range" id="inputConcurrency" min="1" max="8" value="3">
+            <span class="range-value" id="concurrencyValue">3</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Download Actions -->
+      <section class="section">
+        <div class="selection-controls">
+          <button class="btn btn-primary btn-full" id="btnStartDownload" disabled>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Start Download
+          </button>
+          <div class="btn-row">
+            <button class="btn btn-secondary btn-sm" id="btnExportUrls">Export JSON</button>
+            <button class="btn btn-secondary btn-sm" id="btnImportUrls">Import URLs</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Progress -->
+      <section class="section hidden" id="sectionProgress">
+        <div class="section-title">Download Progress</div>
+        <div class="progress-section">
+          <div class="progress"><div class="progress-fill" id="progressBar" style="width:0%"></div></div>
+          <div class="progress-stats">
+            <div class="stat"><div class="stat-value stat-value--done" id="statCompleted">0</div><div class="stat-label">Done</div></div>
+            <div class="stat"><div class="stat-value stat-value--fail" id="statFailed">0</div><div class="stat-label">Failed</div></div>
+            <div class="stat"><div class="stat-value stat-value--wait" id="statPending">0</div><div class="stat-label">Pending</div></div>
+          </div>
+          <div class="progress-meta"><span id="progressSpeed">—</span><span id="progressEta">—</span></div>
+          <button class="btn btn-secondary btn-sm btn-full" id="btnCancelDownload">Cancel</button>
+        </div>
+      </section>
+
+      <!-- Log -->
+      <section class="section hidden" id="sectionLog">
+        <div class="section-title">Activity Log</div>
+        <div class="log" id="logContainer"></div>
+      </section>
+
+      <!-- Failed -->
+      <section class="section hidden" id="sectionFailed">
+        <div class="section-title">Failed Downloads</div>
+        <div class="failed-list" id="failedList"></div>
+        <div style="display:flex;gap:8px;margin-top:12px;">
+          <button class="btn btn-primary btn-sm" id="btnRetryFailed" style="flex:1;">Retry Failed</button>
+          <button class="btn btn-secondary btn-sm" id="btnCopyReport" style="flex:1;">Copy Report</button>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <a href="#" id="linkDashboard">Open Full Dashboard →</a>
+    </footer>
+  </div>
+
+  <input type="file" id="fileImport" accept=".json,.csv,.txt" style="display:none">
+  <script src="sidepanel.js"></script>
+</body>
+</html>

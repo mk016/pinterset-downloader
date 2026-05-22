@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pinterest Bulk Saver</title>
+  <link rel="stylesheet" href="../styles/common.css">
+  <style>
+    body { width: 280px; min-height: 200px; padding: 24px; background: var(--pin-canvas); }
+    .popup-header { text-align: center; margin-bottom: 20px; }
+    .popup-icon {
+      width: 52px; height: 52px;
+      background: var(--pin-red);
+      border-radius: var(--pin-r-md);
+      display: inline-flex; align-items: center; justify-content: center;
+      margin-bottom: 12px;
+    }
+    .popup-icon svg { width: 26px; height: 26px; color: #fff; }
+    .popup-title { font-size: 18px; font-weight: 700; color: var(--pin-ink); letter-spacing: -0.5px; }
+    .popup-subtitle { font-size: 13px; color: var(--pin-mute); margin-top: 4px; }
+    .popup-count {
+      text-align: center; padding: 12px;
+      background: var(--pin-surface-card); border-radius: var(--pin-r-md);
+      margin-bottom: 16px; font-size: 14px; color: var(--pin-body);
+    }
+    .popup-count strong { color: var(--pin-red); font-size: 20px; font-weight: 800; }
+    .popup-actions { display: flex; flex-direction: column; gap: 8px; }
+    .popup-note {
+      text-align: center; font-size: 11px; color: var(--pin-ash);
+      margin-top: 16px; line-height: 1.4;
+    }
+  </style>
+</head>
+<body>
+  <div class="popup-header">
+    <div class="popup-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/>
+        <polyline points="7 10 12 15 17 10"/>
+        <line x1="12" y1="15" x2="12" y2="3"/>
+      </svg>
+    </div>
+    <div class="popup-title">Pinterest Bulk Saver</div>
+    <div class="popup-subtitle">Select & download pins in best quality</div>
+  </div>
+  <div class="popup-count"><strong id="pinCount">0</strong> pins selected</div>
+  <div class="popup-actions">
+    <button class="btn btn-primary btn-full" id="btnOpenPanel">Open Side Panel</button>
+    <button class="btn btn-secondary btn-full" id="btnDashboard">Open Dashboard</button>
+  </div>
+  <div class="popup-note">Tip: Side panel stays open while you browse Pinterest</div>
+  <script src="popup.js"></script>
+</body>
+</html>

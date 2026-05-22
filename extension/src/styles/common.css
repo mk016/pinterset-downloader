@@ -1,0 +1,224 @@
+/* Pinterest Bulk Saver — Common Styles */
+/* Based on Pinterest DESIGN.md — warm cream, Inter font, Pinterest Red CTA */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+:root {
+  /* Brand */
+  --pin-red: #e60023;
+  --pin-red-pressed: #cc001f;
+  --pin-on-primary: #ffffff;
+
+  /* Text */
+  --pin-ink: #000000;
+  --pin-ink-soft: #211922;
+  --pin-body: #33332e;
+  --pin-charcoal: #262622;
+  --pin-mute: #62625b;
+  --pin-ash: #91918c;
+  --pin-stone: #c8c8c1;
+
+  /* Surface */
+  --pin-canvas: #ffffff;
+  --pin-surface-soft: #fbfbf9;
+  --pin-surface-card: #f6f6f3;
+  --pin-secondary-bg: #e5e5e0;
+  --pin-secondary-pressed: #c8c8c1;
+  --pin-surface-dark: #262622;
+
+  /* Borders */
+  --pin-hairline: #dadad3;
+  --pin-hairline-soft: #e5e5e0;
+
+  /* Semantic */
+  --pin-success: #103c25;
+  --pin-success-pale: #c7f0da;
+  --pin-error: #9e0a0a;
+  --pin-error-deep: #cc001f;
+  --pin-focus: #435ee5;
+
+  /* Radius */
+  --pin-r-sm: 8px;
+  --pin-r-md: 16px;
+  --pin-r-lg: 32px;
+  --pin-r-full: 9999px;
+
+  /* Spacing */
+  --pin-sp-xxs: 4px;
+  --pin-sp-xs: 6px;
+  --pin-sp-sm: 8px;
+  --pin-sp-md: 12px;
+  --pin-sp-lg: 16px;
+  --pin-sp-xl: 24px;
+  --pin-sp-xxl: 32px;
+  --pin-sp-section: 64px;
+
+  /* Font */
+  --pin-font: 'Inter', -apple-system, system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--pin-font);
+  background: var(--pin-canvas);
+  color: var(--pin-body);
+  font-size: 16px;
+  line-height: 1.4;
+  -webkit-font-smoothing: antialiased;
+}
+
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--pin-hairline); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--pin-stone); }
+
+/* ─── Buttons ─── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--pin-sp-sm);
+  font-family: var(--pin-font);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1;
+  border: none;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.btn:disabled {
+  background: var(--pin-surface-card) !important;
+  color: var(--pin-ash) !important;
+  cursor: not-allowed;
+}
+
+.btn svg { width: 16px; height: 16px; flex-shrink: 0; }
+
+.btn-primary {
+  background: var(--pin-red);
+  color: var(--pin-on-primary);
+  padding: 6px 14px;
+  height: 40px;
+  border-radius: var(--pin-r-md);
+}
+.btn-primary:hover:not(:disabled) { background: var(--pin-red-pressed); }
+
+.btn-secondary {
+  background: var(--pin-secondary-bg);
+  color: var(--pin-ink);
+  padding: 6px 14px;
+  height: 40px;
+  border-radius: var(--pin-r-md);
+}
+.btn-secondary:hover:not(:disabled) { background: var(--pin-secondary-pressed); }
+
+.btn-ghost {
+  background: transparent;
+  color: var(--pin-ink);
+  padding: 6px 14px;
+  height: 40px;
+  border-radius: var(--pin-r-md);
+}
+.btn-ghost:hover:not(:disabled) { background: var(--pin-surface-card); }
+
+.btn-sm { padding: 4px 12px; height: 32px; font-size: 12px; }
+.btn-full { width: 100%; }
+.btn-pill { border-radius: var(--pin-r-full); }
+
+.btn-icon {
+  background: var(--pin-surface-card);
+  color: var(--pin-ink);
+  border-radius: var(--pin-r-full);
+  width: 40px;
+  height: 40px;
+  padding: 0;
+}
+.btn-icon:hover:not(:disabled) { background: var(--pin-secondary-bg); }
+
+/* ─── Inputs ─── */
+.input {
+  width: 100%;
+  padding: 11px 15px;
+  font-size: 16px;
+  font-family: var(--pin-font);
+  background: var(--pin-canvas);
+  border: 1px solid var(--pin-ash);
+  border-radius: var(--pin-r-md);
+  color: var(--pin-ink);
+  height: 44px;
+  outline: none;
+  transition: border-color 0.15s ease;
+}
+
+.input:focus {
+  border: 2px solid var(--pin-ink);
+  outline: 4px solid var(--pin-focus);
+  outline-offset: 0;
+}
+
+.input::placeholder { color: var(--pin-ash); }
+
+.label {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--pin-ink);
+  margin-bottom: var(--pin-sp-xs);
+}
+
+/* ─── Cards ─── */
+.card {
+  background: var(--pin-surface-card);
+  border-radius: var(--pin-r-md);
+  padding: var(--pin-sp-lg);
+}
+
+.card-elevated {
+  background: var(--pin-canvas);
+  border-radius: var(--pin-r-lg);
+  padding: var(--pin-sp-xxl);
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.12);
+}
+
+/* ─── Badges ─── */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  border-radius: var(--pin-r-full);
+}
+
+.badge-red { background: var(--pin-red); color: var(--pin-on-primary); }
+.badge-success { background: var(--pin-success-pale); color: var(--pin-success); }
+.badge-error { background: #fde2e2; color: var(--pin-error); }
+.badge-muted { background: var(--pin-secondary-bg); color: var(--pin-mute); }
+
+/* ─── Progress bar ─── */
+.progress { width: 100%; height: 6px; background: var(--pin-secondary-bg); border-radius: 3px; overflow: hidden; }
+.progress-fill { height: 100%; background: var(--pin-red); border-radius: 3px; transition: width 0.3s ease; }
+
+/* ─── Utility ─── */
+.hidden { display: none !important; }
+.text-mute { color: var(--pin-mute); }
+.text-sm { font-size: 14px; }
+.text-xs { font-size: 12px; }
+.text-center { text-align: center; }
+.fw-600 { font-weight: 600; }
+.fw-700 { font-weight: 700; }
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.animate-in { animation: fadeIn 0.25s ease forwards; }
