@@ -67,12 +67,18 @@
     return url;
   }
 
-  // ─── Selectors (multi-fallback) ───
+  // ─── Selectors (multi-fallback, covers old + modern Pinterest) ───
   const PIN_SELECTORS = [
     '[data-test-id="CloseupMainPin"]',
     '[data-test-id="pin"]',
     '[data-test-id="pinWrapper"]',
     '[data-test-id="pinGrid"] [role="listitem"]',
+    '[data-test-id="pinrep-image"]',
+    '[data-grid-item="true"]',
+    'div[data-test-id*="pin"]',
+    '[role="listitem"] a[href*="/pin/"]',
+    '[data-test-id="story-pin-image"]',
+    '[data-test-id="video-display"]',
   ];
 
   // ─── Extraction helpers ───
@@ -115,32 +121,53 @@
   // ─── Find pin containers ───
   function findContainers() {
     const set = new Set();
-    
-    // Add all matches for our selectors
+
+    // Strategy 1: CSS selectors (both old and modern Pinterest)
     for (const sel of PIN_SELECTORS) {
-      const els = document.querySelectorAll(sel);
-      for (const el of els) {
-        set.add(el);
-      }
-    }
-    
-    // Structural fallback: only run if no specific selectors matched, to prevent picking up huge layout wrappers
-    if (set.size === 0) {
-      const links = document.querySelectorAll('a[href*="/pin/"]');
-      for (const link of links) {
-        let c = link.closest('[role="listitem"]') || link.parentElement;
-        for (let i = 0; i < 5 && c; i++) {
-          if (c.querySelector('img')) { set.add(c); break; }
-          c = c.parentElement;
+      try {
+        const els = document.querySelectorAll(sel);
+        for (const el of els) {
+          if (el.querySelector('img') || el.querySelector('video') || el.closest('a[href*="/pin/"]')) {
+            set.add(el);
+          }
         }
+      } catch { /* invalid selector */ }
+    }
+
+    // Strategy 2: Structural fallback via pin links — ALWAYS run for broader coverage
+    const pinLinks = document.querySelectorAll('a[href*="/pin/"]');
+    for (const link of pinLinks) {
+      // Skip utility links (profile pins, avatar links, etc.)
+      const href = link.getAttribute('href') || '';
+      if (!/\/pin\/\d+/.test(href)) continue;
+      if (link.querySelector('img')) continue; // already handled by selectors above
+
+      // Walk up to find the card/container that wraps both image + link
+      let c = link.closest('[role="listitem"]') ||
+              link.closest('[data-grid-item]') ||
+              link.closest('[data-test-id*="pin"]') ||
+              link.parentElement;
+
+      for (let i = 0; i < 8 && c && c !== document.body; i++) {
+        const hasImg = c.querySelector('img');
+        const hasVid = c.querySelector('video');
+        if (hasImg || hasVid) {
+          // Only add if this is a reasonable container (not the entire page)
+          const tag = c.tagName.toLowerCase();
+          if (tag !== 'body' && tag !== 'html' && tag !== 'main' && c !== document.body.parentElement) {
+            set.add(c);
+          }
+          break;
+        }
+        c = c.parentElement;
       }
     }
-    
+
     // Deduplicate and filter out nested containers (keep only outermost to prevent overlap)
     const arr = Array.from(set);
     return arr.filter(el => {
       let p = el.parentElement;
-      while (p && p !== document.body) {
+      while (p && p !== document.body && p !== document.documentElement) {
         if (set.has(p)) return false;
         p = p.parentElement;
       }
@@ -177,16 +204,20 @@
 
       const img = container.querySelector('img[src*="pinimg.com"]') ||
                   container.querySelector('img[srcset*="pinimg.com"]') ||
+                  container.querySelector('img[data-src*="pinimg.com"]') ||
+                  container.querySelector('img:not([aria-hidden="true"])') ||
                   container.querySelector('img');
 
       let imageUrl = '', quality = 'unknown', thumbnailUrl = '';
       if (img) {
-        thumbnailUrl = img.src || '';
-        const srcsetEntries = parseSrcset(img.getAttribute('srcset'));
+        thumbnailUrl = img.src || img.getAttribute('data-src') || '';
+        const srcset = img.getAttribute('srcset');
+        const srcsetEntries = parseSrcset(srcset);
         if (srcsetEntries.length > 0) {
           imageUrl = upgradeUrl(srcsetEntries[0].url);
         } else {
-          imageUrl = upgradeUrl(img.src || img.getAttribute('data-src') || '');
+          const candidate = img.src || img.getAttribute('data-src') || '';
+          imageUrl = upgradeUrl(candidate);
         }
         quality = detectQuality(imageUrl);
       }
@@ -405,10 +436,18 @@
   function findParentPinContainer(el) {
     // Walk up from the clicked element to find the pin container
     let current = el;
-    for (let i = 0; i < 15 && current && current !== document.body; i++) {
+    for (let i = 0; i < 20 && current && current !== document.body && current !== document.documentElement; i++) {
+      // Our own marker — most reliable
+      if (current.getAttribute && current.getAttribute('data-pbs-pin-id')) return current;
       if (current.classList && current.classList.contains('pbs-selectable')) return current;
-      if (current.getAttribute && current.getAttribute('data-test-id') === 'pin') return current;
-      if (current.getAttribute && current.getAttribute('data-test-id') === 'pinWrapper') return current;
+      // Pinterest's own markers
+      if (current.getAttribute) {
+        const tid = current.getAttribute('data-test-id');
+        if (tid === 'pin' || tid === 'pinWrapper' || tid === 'CloseupMainPin') return current;
+      }
+      if (current.getAttribute && current.getAttribute('data-grid-item') === 'true') return current;
+      // Role-based containers
+      if (current.getAttribute && current.getAttribute('role') === 'listitem' && current.querySelector('a[href*="/pin/"]')) return current;
       current = current.parentElement;
     }
     return null;
@@ -418,10 +457,24 @@
   function injectOverlay(container) {
     if (container.querySelector('.pbs-checkbox')) return;
 
-    // Ensure relative positioning
+    // Only set position: relative if the container doesn't already have a positioned ancestor
+    // that our absolute checkbox can anchor to. Avoids breaking Pinterest's grid layout.
     const pos = getComputedStyle(container).position;
-    if (pos === 'static' || pos === '') {
-      container.style.position = 'relative';
+    if (pos !== 'relative' && pos !== 'absolute' && pos !== 'fixed' && pos !== 'sticky') {
+      // Check if any ancestor is positioned (if so, we're fine)
+      let ancestor = container.parentElement;
+      let hasPositionedAncestor = false;
+      for (let i = 0; i < 5 && ancestor && ancestor !== document.body; i++) {
+        const ap = getComputedStyle(ancestor).position;
+        if (ap === 'relative' || ap === 'absolute' || ap === 'fixed' || ap === 'sticky') {
+          hasPositionedAncestor = true;
+          break;
+        }
+        ancestor = ancestor.parentElement;
+      }
+      if (!hasPositionedAncestor) {
+        container.style.position = 'relative';
+      }
     }
 
     // Create checkbox
@@ -434,6 +487,9 @@
       togglePin(container, checkbox);
     }, true);
 
+    container.appendChild(checkbox);
+    container.classList.add('pbs-selectable');
+
     // Add quality badge
     const pin = extractPin(container);
     if (pin) {
@@ -441,22 +497,63 @@
       badge.className = 'pbs-quality-badge';
       badge.textContent = pin.type === 'video' ? '🎬 Video' : (pin.quality || 'HD');
       container.appendChild(badge);
-    }
 
-    container.appendChild(checkbox);
-    container.classList.add('pbs-selectable');
+      // Restore selected state if this pin was previously selected
+      if (selectedPins.has(pin.pinId)) {
+        container.classList.add('pbs-selected');
+        checkbox.classList.add('pbs-checkbox--checked');
+      }
+    } else {
+      // Fallback: container has media but extraction failed — still show checkbox + generic badge
+      const hasImg = container.querySelector('img');
+      const hasVid = container.querySelector('video');
+      if (hasImg || hasVid) {
+        const badge = document.createElement('div');
+        badge.className = 'pbs-quality-badge';
+        badge.textContent = hasVid ? 'Media' : 'Pin';
+        container.appendChild(badge);
 
-    // Restore selected state if this pin was previously selected
-    if (pin && selectedPins.has(pin.pinId)) {
-      container.classList.add('pbs-selected');
-      checkbox.classList.add('pbs-checkbox--checked');
+        // Try to restore selected state using a link-based ID
+        const link = container.querySelector('a[href*="/pin/"]');
+        const fid = link ? extractPinId(link.href) : null;
+        if (fid && selectedPins.has(fid)) {
+          container.classList.add('pbs-selected');
+          checkbox.classList.add('pbs-checkbox--checked');
+        }
+      }
     }
   }
 
   function togglePin(container, checkbox) {
     const pin = extractPin(container);
-    if (!pin) return;
 
+    if (!pin) {
+      // Fallback: try to create a minimal pin entry from the container's anchor link + image
+      const link = container.querySelector('a[href*="/pin/"]');
+      const img = container.querySelector('img');
+      if (!link && !img) return;
+
+      const fallbackId = link ? extractPinId(link.href) : `fallback_${Date.now()}`;
+      const fallbackPin = {
+        pinId: fallbackId || `unknown_${Date.now()}_${Math.random().toString(36).substr(2, 6)}`,
+        pinUrl: link ? link.href : window.location.href,
+        title: img?.alt || '',
+        imageUrl: img ? upgradeUrl(img.src || img.getAttribute('data-src') || '') : '',
+        imageQuality: img ? detectQuality(img.src) : 'unknown',
+        thumbnailUrl: img?.src || '',
+        videoUrl: '', videoError: '', isVideo: false,
+        downloadUrl: img ? upgradeUrl(img.src || img.getAttribute('data-src') || '') : '',
+        quality: 'unknown', type: 'image', board: '', extractedAt: Date.now()
+      };
+
+      togglePinWithData(container, checkbox, fallbackPin);
+      return;
+    }
+
+    togglePinWithData(container, checkbox, pin);
+  }
+
+  function togglePinWithData(container, checkbox, pin) {
     if (selectedPins.has(pin.pinId)) {
       selectedPins.delete(pin.pinId);
       container.classList.remove('pbs-selected');
@@ -542,6 +639,13 @@
     });
     observer.observe(document.body, { childList: true, subtree: true });
 
+    // Re-scan after delays to catch lazy-loaded pins (modern Pinterest SPA)
+    [500, 1500, 3000].forEach(delay => {
+      setTimeout(() => {
+        if (selectionActive) processContainers();
+      }, delay);
+    });
+
     console.log('[PBS] Selection mode STARTED — click pins to select');
   }
 
@@ -572,11 +676,36 @@
     for (const c of containers) {
       if (!c.querySelector('.pbs-checkbox')) injectOverlay(c);
       const pin = extractPin(c);
-      if (!pin || selectedPins.has(pin.pinId)) continue;
-      selectedPins.set(pin.pinId, pin);
-      c.classList.add('pbs-selected');
-      const cb = c.querySelector('.pbs-checkbox');
-      if (cb) cb.classList.add('pbs-checkbox--checked');
+      if (pin && !selectedPins.has(pin.pinId)) {
+        selectedPins.set(pin.pinId, pin);
+        c.classList.add('pbs-selected');
+        const cb = c.querySelector('.pbs-checkbox');
+        if (cb) cb.classList.add('pbs-checkbox--checked');
+      } else if (!pin) {
+        // Fallback for containers where full extraction failed
+        const link = c.querySelector('a[href*="/pin/"]');
+        const img = c.querySelector('img');
+        if (link && img) {
+          const fallbackId = extractPinId(link.href);
+          if (fallbackId && !selectedPins.has(fallbackId)) {
+            const fallbackPin = {
+              pinId: fallbackId,
+              pinUrl: link.href,
+              title: img.alt || '',
+              imageUrl: upgradeUrl(img.src || img.getAttribute('data-src') || ''),
+              imageQuality: detectQuality(img.src),
+              thumbnailUrl: img.src || '',
+              videoUrl: '', videoError: '', isVideo: false,
+              downloadUrl: upgradeUrl(img.src || img.getAttribute('data-src') || ''),
+              quality: 'unknown', type: 'image', board: '', extractedAt: Date.now()
+            };
+            selectedPins.set(fallbackId, fallbackPin);
+            c.classList.add('pbs-selected');
+            const cb = c.querySelector('.pbs-checkbox');
+            if (cb) cb.classList.add('pbs-checkbox--checked');
+          }
+        }
+      }
     }
     updateFloatingBadge();
     notifySelectionUpdate();
