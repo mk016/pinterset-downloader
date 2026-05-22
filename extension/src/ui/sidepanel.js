@@ -38,7 +38,6 @@
     btnRetryFailed: $('#btnRetryFailed'),
     btnCopyReport: $('#btnCopyReport'),
     btnDashboard: $('#btnDashboard'),
-    linkDashboard: $('#linkDashboard'),
   };
 
   let selectionActive = false;
@@ -105,7 +104,6 @@
     els.btnRetryFailed.addEventListener('click', retryFailed);
     els.btnCopyReport.addEventListener('click', copyFailedReport);
     els.btnDashboard.addEventListener('click', openDashboard);
-    els.linkDashboard.addEventListener('click', (e) => { e.preventDefault(); openDashboard(); });
 
     els.inputConcurrency.addEventListener('input', (e) => {
       els.concurrencyValue.textContent = e.target.value;
@@ -113,41 +111,7 @@
     });
     els.inputFolder.addEventListener('change', saveSettings);
 
-    const activeBlobUrls = new Set();
-
-    chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
-      if (msg.type === 'CREATE_BLOB_URL') {
-        fetch(msg.url)
-          .then(resp => {
-            if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-            return resp.blob();
-          })
-          .then(blob => {
-            const blobUrl = URL.createObjectURL(blob);
-            activeBlobUrls.add(blobUrl);
-            sendResponse({ ok: true, blobUrl: blobUrl });
-          })
-          .catch(err => {
-            sendResponse({ ok: false, error: err.message });
-          });
-        return true;
-      }
-
-      if (msg.type === 'REVOKE_BLOB_URL') {
-        if (activeBlobUrls.has(msg.blobUrl)) {
-          URL.revokeObjectURL(msg.blobUrl);
-          activeBlobUrls.delete(msg.blobUrl);
-          sendResponse({ ok: true });
-        } else {
-          sendResponse({ ok: false, error: 'Blob URL not found' });
-        }
-        return false;
-      }
-
-      // Log important messages for debugging
-      if (['SELECTION_UPDATED', 'START_SELECTION', 'STOP_SELECTION'].includes(msg.type)) {
-        console.log(`[PBS Sidepanel] Received: ${msg.type}`, msg);
-      }
+    chrome.runtime.onMessage.addListener((msg) => {
       handleBackgroundMessage(msg);
       return false;
     });
@@ -167,9 +131,6 @@
         break;
       case 'DOWNLOAD_PROGRESS':
         updateProgress(msg.progress);
-        break;
-      case 'ITEM_STATUS':
-        addLogEntry({ pinId: msg.pinId, title: '' }, msg.status === 'done' ? 'done' : (msg.status === 'downloading' ? 'dl' : 'skip'), msg.detail || msg.status);
         break;
       case 'ITEM_COMPLETE':
         addLogEntry(msg.pin, 'done');
@@ -253,7 +214,7 @@
   }
 
   function openDashboard() {
-    chrome.tabs.create({ url: 'http://localhost:3000/dashboard' });
+    // No external dashboard — history is shown in the log section
   }
 
   async function saveSettings() {
@@ -351,14 +312,14 @@
   }
 
   function updateProgress(progress) {
-    const { total, completed, failed, pending, speed, estimatedRemaining } = progress;
+    const { total, completed, failed, pending, speed, eta } = progress;
     const pct = total > 0 ? Math.round((completed / total) * 100) : 0;
     els.progressBar.style.width = `${pct}%`;
     els.statCompleted.textContent = completed;
     els.statFailed.textContent = failed;
     els.statPending.textContent = pending;
     els.progressSpeed.textContent = speed > 0 ? `${speed} items/sec` : '—';
-    els.progressEta.textContent = estimatedRemaining > 0 ? `~${estimatedRemaining}s left` : '—';
+    els.progressEta.textContent = eta > 0 ? `~${eta}s left` : '—';
   }
 
   function addLogEntry(pin, status, reason = '') {
