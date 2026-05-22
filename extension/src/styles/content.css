@@ -12,8 +12,7 @@
 
 /* ─── Selectable Pin Container ─── */
 .pbs-selectable {
-  position: relative !important;
-  transition: box-shadow 0.2s ease !important;
+  /* Position set inline by JS only when needed to avoid breaking Pinterest grid */
 }
 
 /* ─── Selected Pin Glow ─── */
@@ -83,12 +82,6 @@
   z-index: 9999 !important;
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1) !important;
   letter-spacing: 0.3px !important;
-}
-
-/* ─── Ensure pin containers stack correctly ─── */
-[data-test-id="pinWrapper"],
-[data-test-id="pin"] {
-  position: relative !important;
 }
 
 /* ─── Floating Count Badge (bottom-right corner) ─── */
